@@ -3,14 +3,12 @@
 #define TAM 100
 #define VAZIO -1
 
-// Inicializa a árvore
 void inicializarArvore(int arvore[], int tamanho) {
     for (int i = 0; i < tamanho; i++) {
         arvore[i] = VAZIO;
     }
 }
 
-// Inserção recursiva seguindo lógica de ABB
 void inserirRec(int arvore[], int indice, int tamanho, int valor) {
     if (indice >= tamanho) {
         printf("Erro: árvore cheia ou índice fora do limite.\n");
@@ -32,7 +30,6 @@ void inserir(int arvore[], int tamanho, int valor) {
     inserirRec(arvore, 0, tamanho, valor);
 }
 
-// Busca simples
 int buscarRec(int arvore[], int indice, int tamanho, int valor) {
     if (indice >= tamanho || arvore[indice] == VAZIO)
         return -1;
@@ -49,7 +46,6 @@ int buscar(int arvore[], int tamanho, int valor) {
     return buscarRec(arvore, 0, tamanho, valor);
 }
 
-// Exibições
 void exibirPreOrdem(int arvore[], int indice, int tamanho) {
     if (indice >= tamanho || arvore[indice] == VAZIO)
         return;
@@ -74,7 +70,51 @@ void exibirPosOrdem(int arvore[], int indice, int tamanho) {
     printf("%d ", arvore[indice]);
 }
 
-// Menu principal
+int encontrarMinimo(int arvore[], int indice, int tamanho) {
+    while (2 * indice + 1 < tamanho && arvore[2 * indice + 1] != VAZIO)
+        indice = 2 * indice + 1;
+    return indice;
+}
+
+void removerRec(int arvore[], int indice, int tamanho, int valor) {
+    if (indice >= tamanho || arvore[indice] == VAZIO)
+        return;
+
+    if (valor < arvore[indice]) {
+        removerRec(arvore, 2 * indice + 1, tamanho, valor);
+    } else if (valor > arvore[indice]) {
+        removerRec(arvore, 2 * indice + 2, tamanho, valor);
+    } else {
+        // Caso 1: Nó folha
+        if ((2 * indice + 1 >= tamanho || arvore[2 * indice + 1] == VAZIO) &&
+            (2 * indice + 2 >= tamanho || arvore[2 * indice + 2] == VAZIO)) {
+            arvore[indice] = VAZIO;
+        }
+        // Caso 2: Só tem filho direito
+        else if (2 * indice + 1 >= tamanho || arvore[2 * indice + 1] == VAZIO) {
+            int filhoDir = 2 * indice + 2;
+            arvore[indice] = arvore[filhoDir];
+            removerRec(arvore, filhoDir, tamanho, arvore[filhoDir]);
+        }
+        // Caso 3: Só tem filho esquerdo
+        else if (2 * indice + 2 >= tamanho || arvore[2 * indice + 2] == VAZIO) {
+            int filhoEsq = 2 * indice + 1;
+            arvore[indice] = arvore[filhoEsq];
+            removerRec(arvore, filhoEsq, tamanho, arvore[filhoEsq]);
+        }
+        // Caso 4: Dois filhos
+        else {
+            int sucessor = encontrarMinimo(arvore, 2 * indice + 2, tamanho);
+            arvore[indice] = arvore[sucessor];
+            removerRec(arvore, sucessor, tamanho, arvore[sucessor]);
+        }
+    }
+}
+
+void remover(int arvore[], int tamanho, int valor) {
+    removerRec(arvore, 0, tamanho, valor);
+}
+
 void menu() {
     int arvore[TAM];
     int opcao, valor, pos;
@@ -88,6 +128,7 @@ void menu() {
         printf("3 - Exibir em PRE-ORDEM\n");
         printf("4 - Exibir em ORDEM\n");
         printf("5 - Exibir em POS-ORDEM\n");
+        printf("6 - Remover elemento\n");
         printf("0 - Sair\n");
         printf("Escolha: ");
         scanf("%d", &opcao);
@@ -127,6 +168,13 @@ void menu() {
                 printf("\n");
                 break;
 
+            case 6:
+                printf("Digite o valor a remover: ");
+                scanf("%d", &valor);
+                remover(arvore, TAM, valor);
+                printf("Remoção concluída (se o valor existia na árvore).\n");
+                break;
+
             case 0:
                 printf("Encerrando o programa...\n");
                 break;
@@ -138,7 +186,6 @@ void menu() {
     } while (opcao != 0);
 }
 
-// Função principal
 int main() {
     menu();
     return 0;
